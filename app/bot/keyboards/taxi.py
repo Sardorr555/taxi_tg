@@ -4,12 +4,12 @@ from app.services.localization import i18n
 
 
 def get_location_keyboard(lang: str = "ru") -> ReplyKeyboardMarkup:
-    btn_location = i18n.get("btn_send_location", lang=lang)
+    btn_taxi = i18n.get("btn_order_taxi", lang=lang)
     btn_back = i18n.get("btn_back_to_menu", lang=lang)
 
     keyboard = ReplyKeyboardMarkup(
         keyboard=[
-            [KeyboardButton(text=btn_location, request_location=True)],
+            [KeyboardButton(text=btn_taxi, request_location=True)],
             [KeyboardButton(text=btn_back)]
         ],
         resize_keyboard=True,
@@ -23,16 +23,6 @@ def get_cancel_order_inline_keyboard(lang: str = "ru") -> InlineKeyboardMarkup:
     keyboard = InlineKeyboardMarkup(
         inline_keyboard=[
             [InlineKeyboardButton(text=btn_cancel, callback_data="cancel_active_order")]
-        ]
-    )
-    return keyboard
-
-
-def get_order_taxi_inline_keyboard(lang: str = "ru") -> InlineKeyboardMarkup:
-    btn_taxi = i18n.get("btn_order_taxi", lang=lang)
-    keyboard = InlineKeyboardMarkup(
-        inline_keyboard=[
-            [InlineKeyboardButton(text=btn_taxi, callback_data="order_taxi_now")]
         ]
     )
     return keyboard
@@ -68,7 +58,7 @@ def get_post_registration_keyboard(lang: str = "ru") -> ReplyKeyboardMarkup:
     btn_taxi = i18n.get("btn_order_taxi", lang=lang)
     keyboard = ReplyKeyboardMarkup(
         keyboard=[
-            [KeyboardButton(text=btn_taxi)]
+            [KeyboardButton(text=btn_taxi, request_location=True)]
         ],
         resize_keyboard=True
     )

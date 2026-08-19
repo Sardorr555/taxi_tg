@@ -42,24 +42,16 @@ async def handle_language_callback(
 
     await callback.answer()
 
-    # Edit inline message or confirm change
     try:
         await callback.message.delete()
     except Exception:
         pass
 
-    # Send post-registration message with taxi button
+    # Send post-registration message with keyboard where "🚕 Вызвать такси" immediately requests location
     welcome_text = i18n.get("post_registration_welcome", lang=selected_lang)
-    order_inline = get_order_taxi_inline_keyboard(lang=selected_lang)
     menu_keyboard = get_main_menu_keyboard(lang=selected_lang)
 
-    # 1. Send the welcome message with the direct inline order button
     await callback.message.answer(
         welcome_text,
-        reply_markup=order_inline
-    )
-    # 2. Also set the persistent reply keyboard
-    await callback.message.answer(
-        i18n.get("main_menu_title", lang=selected_lang),
         reply_markup=menu_keyboard
     )

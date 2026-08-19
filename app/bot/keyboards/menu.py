@@ -9,7 +9,7 @@ def get_main_menu_keyboard(lang: str = "ru") -> ReplyKeyboardMarkup:
 
     keyboard = ReplyKeyboardMarkup(
         keyboard=[
-            [KeyboardButton(text=btn_taxi)],
+            [KeyboardButton(text=btn_taxi, request_location=True)],
             [KeyboardButton(text=btn_friend), KeyboardButton(text=btn_driver)]
         ],
         resize_keyboard=True
