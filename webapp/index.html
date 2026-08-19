@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Заказ такси | Telegram Taxi</title>
+  
+  <!-- Telegram WebApp SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <!-- Leaflet CSS & JS for Maps -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app-container">
+    
+    <!-- Map Container -->
+    <div id="map"></div>
+
+    <!-- GPS Locate Button -->
+    <button id="btn-gps" class="map-ctrl-btn" title="Моё местоположение">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+      </svg>
+    </button>
+
+    <!-- Top Address Inputs Card -->
+    <div class="top-card">
+      <div class="address-input-group">
+        <div class="route-indicator">
+          <div class="dot green"></div>
+          <div class="route-line"></div>
+          <div class="dot red"></div>
+        </div>
+
+        <div class="input-fields">
+          <!-- Pickup input -->
+          <div class="input-wrap">
+            <input type="text" id="input-pickup" placeholder="Откуда? (Укажите адрес или точку на карте)" autocomplete="off">
+            <button class="clear-btn" id="clear-pickup" style="display:none;">&times;</button>
+          </div>
+          <!-- Dropoff input -->
+          <div class="input-wrap">
+            <input type="text" id="input-dropoff" placeholder="Куда едем? (Введите адрес назначения)" autocomplete="off">
+            <button class="clear-btn" id="clear-dropoff" style="display:none;">&times;</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Chips -->
+      <div class="quick-chips">
+        <button class="chip" data-address="Красная площадь, 1">🏰 Центр</button>
+        <button class="chip" data-address="Аэропорт Шереметьево">✈️ Шереметьево</button>
+        <button class="chip" data-address="Москва-Сити, Пресненская наб. 12">🏢 Сити</button>
+        <button class="chip" data-address="ТРЦ Европейский">🛍 ТЦ</button>
+      </div>
+
+      <!-- Search Suggestions Dropdown -->
+      <div id="suggestions-box" class="suggestions-dropdown" style="display:none;"></div>
+    </div>
+
+    <!-- Bottom Sliding Order Panel -->
+    <div class="bottom-panel" id="bottom-panel">
+      <div class="panel-handle"></div>
+
+      <!-- Route Info Stats -->
+      <div class="route-stats" id="route-stats" style="display:none;">
+        <div class="stat-badge">
+          <span class="stat-icon">📏</span>
+          <span id="stat-distance">0.0 км</span>
+        </div>
+        <div class="stat-badge">
+          <span class="stat-icon">⏱</span>
+          <span id="stat-duration">0 мин</span>
+        </div>
+        <div class="stat-badge highlight">
+          <span class="stat-icon">⚡️</span>
+          <span>Подача ~3 мин</span>
+        </div>
+      </div>
+
+      <!-- Tariffs Horizontal Carousel -->
+      <div class="section-title">Выберите тариф:</div>
+      <div class="tariffs-scroll" id="tariffs-list">
+        <!-- Tariff items injected via JS -->
+      </div>
+
+      <!-- Action Toggles Row (Options, Promo, Payment) -->
+      <div class="panel-actions-row">
+        <!-- Options button -->
+        <button class="action-pill" id="btn-open-options">
+          <span class="pill-icon">✨</span>
+          <span id="options-label">Пожелания</span>
+        </button>
+
+        <!-- Promo Code button -->
+        <button class="action-pill" id="btn-open-promo">
+          <span class="pill-icon">🎟</span>
+          <span id="promo-label">Промокод</span>
+        </button>
+
+        <!-- Payment selector -->
+        <button class="action-pill" id="btn-open-payment">
+          <span class="pill-icon" id="payment-icon">💵</span>
+          <span id="payment-label">Наличные</span>
+        </button>
+      </div>
+
+      <!-- Main Order CTA Button -->
+      <div class="cta-container">
+        <button class="main-order-btn" id="btn-submit-order">
+          <div class="btn-text-wrap">
+            <span class="btn-title">Заказать такси</span>
+            <span class="btn-subtitle" id="btn-subtext">Эконом • Подача ~3 мин</span>
+          </div>
+          <div class="btn-price-wrap">
+            <span class="old-price" id="btn-old-price" style="display:none;">500 ₽</span>
+            <span class="final-price" id="btn-final-price">150 ₽</span>
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Options Modal Sheet -->
+    <div class="modal-overlay" id="options-modal" style="display:none;">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>Пожелания к поездке</h3>
+          <button class="close-modal-btn" id="close-options">&times;</button>
+        </div>
+        <div class="modal-body">
+          <label class="option-row">
+            <div class="opt-info">
+              <span class="opt-icon">👶</span>
+              <div>
+                <div class="opt-name">Детское кресло</div>
+                <div class="opt-desc">Для детей от 9 месяцев до 7 лет (+100 ₽)</div>
+              </div>
+            </div>
+            <input type="checkbox" class="opt-check" value="child_seat" data-price="100">
+          </label>
+
+          <label class="option-row">
+            <div class="opt-info">
+              <span class="opt-icon">🐕</span>
+              <div>
+                <div class="opt-name">Перевозка питомца</div>
+                <div class="opt-desc">С подстилкой или в переноске (+150 ₽)</div>
+              </div>
+            </div>
+            <input type="checkbox" class="opt-check" value="pet" data-price="150">
+          </label>
+
+          <label class="option-row">
+            <div class="opt-info">
+              <span class="opt-icon">❄️</span>
+              <div>
+                <div class="opt-name">Кондиционер</div>
+                <div class="opt-desc">Комфортная температура в салоне (+50 ₽)</div>
+              </div>
+            </div>
+            <input type="checkbox" class="opt-check" value="ac" data-price="50">
+          </label>
+
+          <label class="option-row">
+            <div class="opt-info">
+              <span class="opt-icon">🧳</span>
+              <div>
+                <div class="opt-name">Свободный багажник</div>
+                <div class="opt-desc">Для крупных сумок и чемоданов (+100 ₽)</div>
+              </div>
+            </div>
+            <input type="checkbox" class="opt-check" value="trunk" data-price="100">
+          </label>
+
+          <label class="option-row">
+            <div class="opt-info">
+              <span class="opt-icon">🚭</span>
+              <div>
+                <div class="opt-name">Некурящий салон</div>
+                <div class="opt-desc">Бесплатно</div>
+              </div>
+            </div>
+            <input type="checkbox" class="opt-check" value="nonsmoking" data-price="0">
+          </label>
+
+          <label class="option-row">
+            <div class="opt-info">
+              <span class="opt-icon">🤫</span>
+              <div>
+                <div class="opt-name">Тихая поездка</div>
+                <div class="opt-desc">Без лишних разговоров и музыки</div>
+              </div>
+            </div>
+            <input type="checkbox" class="opt-check" value="quiet" data-price="0">
+          </label>
+
+          <div class="comment-field">
+            <label for="input-comment">Комментарий для водителя:</label>
+            <input type="text" id="input-comment" placeholder="Например: подъезд 3, код от домофона 42к">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-apply-modal" id="apply-options">Сохранить</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Promo Modal Sheet -->
+    <div class="modal-overlay" id="promo-modal" style="display:none;">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>Ввести промокод</h3>
+          <button class="close-modal-btn" id="close-promo">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p class="promo-desc">Введите промокод на скидку для вашей поездки:</p>
+          <div class="promo-input-row">
+            <input type="text" id="input-promocode" placeholder="START10, TAXI2026, VIP50" uppercase>
+            <button id="btn-apply-promo">Применить</button>
+          </div>
+          <div id="promo-message" class="promo-msg" style="display:none;"></div>
+          <div class="available-promos">
+            <small>Попробуйте промокоды: <b>START10</b> (-10%), <b>TAXI2026</b> (-15%), <b>VIP50</b> (-50%)</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Payment Modal Sheet -->
+    <div class="modal-overlay" id="payment-modal" style="display:none;">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>Способ оплаты</h3>
+          <button class="close-modal-btn" id="close-payment">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="payment-option selected" data-method="cash" data-icon="💵" data-name="Наличные">
+            <span class="p-icon">💵</span>
+            <div class="p-info">
+              <div class="p-title">Наличными</div>
+              <div class="p-sub">Оплата водителю в конце поездки</div>
+            </div>
+            <div class="p-radio">✓</div>
+          </div>
+
+          <div class="payment-option" data-method="card" data-icon="💳" data-name="Карта">
+            <span class="p-icon">💳</span>
+            <div class="p-info">
+              <div class="p-title">Банковская карта</div>
+              <div class="p-sub">Привязанная карта Visa / Mastercard / МИР</div>
+            </div>
+            <div class="p-radio">✓</div>
+          </div>
+
+          <div class="payment-option" data-method="sbp" data-icon="📱" data-name="СБП / QR">
+            <span class="p-icon">📱</span>
+            <div class="p-info">
+              <div class="p-title">СБП / QR-код</div>
+              <div class="p-sub">Быстрый перевод без комиссии</div>
+            </div>
+            <div class="p-radio">✓</div>
+          </div>
+
+          <div class="payment-option" data-method="stars" data-icon="⭐️" data-name="Stars">
+            <span class="p-icon">⭐️</span>
+            <div class="p-info">
+              <div class="p-title">Telegram Stars</div>
+              <div class="p-sub">Оплата звездами Telegram</div>
+            </div>
+            <div class="p-radio">✓</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
