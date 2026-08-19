@@ -21,7 +21,14 @@ class Driver(Base):
         nullable=True
     )
     name: Mapped[str] = mapped_column(String(255), nullable=False)
-    phone: Mapped[str] = mapped_column(String(64), nullable=False)
+    phone: Mapped[str] = mapped_column(String(64), nullable=False, unique=True, index=True)
+    telegram_username: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
+
+    # Vehicle details (Марка, номер, цвет)
+    car_model: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
+    car_number: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
+    car_color: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
+
     status: Mapped[str] = mapped_column(String(32), default="offline", nullable=False)  # offline, online, busy
     is_online: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     
@@ -50,4 +57,4 @@ class Driver(Base):
     orders = relationship("Order", back_populates="driver")
 
     def __repr__(self) -> str:
-        return f"<Driver id={self.id} name={self.name} status={self.status} is_online={self.is_online}>"
+        return f"<Driver id={self.id} name={self.name} car={self.car_model} ({self.car_number}) status={self.status}>"

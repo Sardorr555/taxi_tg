@@ -7,7 +7,7 @@ from app.database.repositories.orders import OrdersRepository
 from app.database.repositories.users import UsersRepository
 from app.database.repositories.notifications import NotificationsRepository
 from app.services.localization import i18n
-from app.bot.keyboards.taxi import get_driver_accepted_inline_keyboard, get_cancel_order_inline_keyboard
+from app.bot.keyboards.taxi import get_driver_accepted_inline_keyboard
 
 logger = logging.getLogger(__name__)
 
@@ -59,6 +59,9 @@ class NotificationService:
 
         driver_name = order.driver_name or "Водитель"
         driver_phone = order.driver_phone or "Не указан"
+        car_model = order.car_model or "Автомобиль"
+        car_color = order.car_color or ""
+        car_number = order.car_number or "—"
         pickup_address = order.pickup_address or "Указанная точка"
 
         if status == "accepted":
@@ -67,6 +70,9 @@ class NotificationService:
                 lang=lang,
                 driver_name=driver_name,
                 driver_phone=driver_phone,
+                car_model=car_model,
+                car_color=car_color,
+                car_number=car_number,
                 pickup_address=pickup_address
             )
             reply_markup = get_driver_accepted_inline_keyboard(

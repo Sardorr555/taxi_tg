@@ -116,6 +116,9 @@ class OrdersService:
         driver_id: uuid.UUID,
         driver_name: str,
         driver_phone: str,
+        car_model: Optional[str] = None,
+        car_number: Optional[str] = None,
+        car_color: Optional[str] = None,
         bot: Optional[Bot] = None
     ) -> Tuple[bool, str, Optional[Order]]:
         """
@@ -125,7 +128,10 @@ class OrdersService:
             order_id=order_id,
             driver_id=driver_id,
             driver_name=driver_name,
-            driver_phone=driver_phone
+            driver_phone=driver_phone,
+            car_model=car_model,
+            car_number=car_number,
+            car_color=car_color
         )
         if not success:
             return False, code, order

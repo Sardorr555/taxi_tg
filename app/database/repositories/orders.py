@@ -126,7 +126,10 @@ class OrdersRepository:
         order_id: uuid.UUID,
         driver_id: uuid.UUID,
         driver_name: str,
-        driver_phone: str
+        driver_phone: str,
+        car_model: Optional[str] = None,
+        car_number: Optional[str] = None,
+        car_color: Optional[str] = None
     ) -> Tuple[bool, str, Optional[Order]]:
         """
         Atomically accept order with FOR UPDATE row locking to prevent race condition.
@@ -142,6 +145,9 @@ class OrdersRepository:
         order.driver_id = driver_id
         order.driver_name = driver_name
         order.driver_phone = driver_phone
+        order.car_model = car_model
+        order.car_number = car_number
+        order.car_color = car_color
         order.status = "accepted"
         order.active = 1
         order.accepted_at = func.now()

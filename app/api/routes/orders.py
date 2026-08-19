@@ -21,6 +21,9 @@ class AcceptOrderRequest(BaseModel):
     driver_id: uuid.UUID
     driver_name: str
     driver_phone: str
+    car_model: Optional[str] = None
+    car_number: Optional[str] = None
+    car_color: Optional[str] = None
 
 
 class OrderStatusUpdateRequest(BaseModel):
@@ -42,6 +45,9 @@ class OrderDetailResponse(BaseModel):
     client_phone: Optional[str] = None
     driver_name: Optional[str] = None
     driver_phone: Optional[str] = None
+    car_model: Optional[str] = None
+    car_number: Optional[str] = None
+    car_color: Optional[str] = None
     city: Optional[str] = None
     pickup_address: Optional[str] = None
     created_at: datetime
@@ -67,6 +73,9 @@ def _format_order_response(order) -> OrderDetailResponse:
         client_phone=order.client_phone,
         driver_name=order.driver_name,
         driver_phone=order.driver_phone,
+        car_model=order.car_model,
+        car_number=order.car_number,
+        car_color=order.car_color,
         city=order.city,
         pickup_address=order.pickup_address,
         created_at=order.created_at,
@@ -147,6 +156,9 @@ async def accept_order(
         driver_id=req.driver_id,
         driver_name=req.driver_name,
         driver_phone=req.driver_phone,
+        car_model=req.car_model,
+        car_number=req.car_number,
+        car_color=req.car_color,
         bot=bot
     )
 

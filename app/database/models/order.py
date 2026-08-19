@@ -47,11 +47,14 @@ class Order(Base):
         index=True
     )
 
-    # Snapshots to preserve history if user profile changes
+    # Snapshots to preserve history if user/driver profile changes
     client_name: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
     client_phone: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
     driver_name: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
     driver_phone: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    car_model: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
+    car_number: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
+    car_color: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
     city: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
     pickup_address: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
 
